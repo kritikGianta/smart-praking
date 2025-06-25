@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}My Reservations - Smart Parking{% endblock %}
+
+{% block content %}
+<h2 class="mb-4 text-primary fw-bold">Your Reservations</h2>
+
+{% if reservations %}
+  <div class="table-responsive">
+    <table class="table table-bordered table-hover align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>Location</th>
+          <th>Slot</th>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in reservations %}
+        <tr {% if r.status == 'Active' and r.date >= selected_date %} class="table-success" {% endif %}>
+          <td>{{ r.location }}</td>
+          <td>{{ r.slot_number }}</td>
+          <td>{{ r.date }}</td>
+          <td>{{ r.time_slot }}</td>
+          <td>{{ r.status }}</td>
+          <td>
+            {% if r.status == 'Active' %}
+              <a href="/cancel/{{ r.id }}" class="btn btn-sm btn-danger"
+                 onclick="return confirm('Are you sure you want to cancel this reservation?')">Cancel</a>
+            {% else %}
+              <span class="text-muted">—</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="alert alert-info text-center">You haven’t made any reservations yet.</div>
+{% endif %}
+
+<a href="/dashboard" class="btn btn-outline-dark mt-4">← Back to Dashboard</a>
+{% endblock %}

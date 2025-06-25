@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - Smart Parking{% endblock %}
+
+{% block content %}
+<div class="pb-5"> <!-- Padding bottom to keep everything visible -->
+
+  <div data-aos="fade-down">
+    <h2 class="mb-3 text-center fw-bold text-primary">Reserve Your Parking Slot</h2>
+    <p class="text-muted text-center mb-4">Choose a lot, date and time slot to find available spaces.</p>
+  </div>
+
+  <form method="POST" class="row g-3 mb-5">
+    <div class="col-md-3">
+      <label class="form-label">Select Date</label>
+      <input type="date" name="date" value="{{ selected_date }}" class="form-control" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Entry Time</label>
+      <input type="time" name="entry_time" value="{{ selected_time }}" class="form-control" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Exit Time</label>
+      <input type="time" name="exit_time" value="{{ selected_exit_time }}" class="form-control" required>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Parking Lot</label>
+      <select name="lot_filter" class="form-select">
+        <option value="">All</option>
+        {% for lot in lots %}
+          <option value="{{ lot }}" {% if selected_lot == lot %}selected{% endif %}>{{ lot }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-12 text-end">
+      <button class="btn btn-primary">Search</button>
+    </div>
+  </form>
+
+  {% if slots %}
+    <div class="table-responsive" data-aos="fade-up">
+      <table class="table table-striped table-hover table-bordered">
+        <thead class="table-primary">
+          <tr>
+            <th>Location</th>
+            <th>Slot #</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in slots %}
+          <tr>
+            <td>{{ s.location }}</td>
+            <td>{{ s.slot_number }}</td>
+            <td>
+              <form method="POST" action="/reserve/{{ s.id }}">
+                <input type="hidden" name="date" value="{{ selected_date }}">
+                <input type="hidden" name="entry_time" value="{{ selected_time }}">
+                <input type="hidden" name="exit_time" value="{{ selected_exit_time }}">
+                <button class="btn btn-success btn-sm">Reserve</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="alert alert-warning text-center" data-aos="fade-in">
+      No available slots for your selection.
+    </div>
+  {% endif %}
+
+  <!-- ✅ Keep this INSIDE the wrapping container -->
+  <div class="text-center mt-4" data-aos="fade-up">
+    <a href="/reservations" class="btn btn-outline-dark btn-lg">📄 View My Reservations</a>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Login / Register - Smart Parking{% endblock %}
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+<style>
+  .box-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 70vh;
+    position: relative;
+  }
+  .login-register-box {
+    background: white;
+    width: 800px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    display: flex;
+    border-radius: 10px;
+    overflow: hidden;
+    font-family: 'Poppins', sans-serif;
+  }
+  .form-box, .side-box {
+    padding: 40px;
+    flex: 1;
+    transition: all 0.5s ease;
+  }
+  .side-box {
+    background: linear-gradient(to right, #007bff, #00c6ff);
+    color: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+  }
+  .hide {
+    display: none !important;
+  }
+</style>
+
+<div class="box-container">
+  <div class="login-register-box">
+    <div class="form-box" id="loginBox">
+      <h3 class="mb-4">Welcome Back 👋</h3>
+      <form method="POST" action="/login">
+        <div class="mb-3">
+          <label>Email</label>
+          <input type="email" class="form-control" name="email" required>
+        </div>
+        <div class="mb-3">
+          <label>Password</label>
+          <input type="password" class="form-control" name="password" required>
+        </div>
+        <button class="btn btn-primary w-100">Login</button>
+      </form>
+    </div>
+
+    <div class="form-box hide" id="registerBox">
+      <h3 class="mb-4">Create Account ✨</h3>
+      <form method="POST" action="/register">
+        <div class="mb-3">
+          <label>Name</label>
+          <input type="text" class="form-control" name="name" required>
+        </div>
+        <div class="mb-3">
+          <label>Email</label>
+          <input type="email" class="form-control" name="email" required>
+        </div>
+        <div class="mb-3">
+          <label>Password</label>
+          <input type="password" class="form-control" name="password" required>
+        </div>
+        <button class="btn btn-success w-100">Register</button>
+      </form>
+    </div>
+
+    <div class="side-box">
+      <div id="newBox">
+        <h4 class="text-center">New here?</h4>
+        <button class="btn btn-light mt-3" onclick="showRegister()">Create an Account</button>
+      </div>
+      <div id="memberBox" class="hide">
+        <h4 class="text-center">Already a member?</h4>
+        <button class="btn btn-light mt-3" onclick="showLogin()">Login</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showRegister() {
+    document.getElementById("loginBox").classList.add("hide");
+    document.getElementById("registerBox").classList.remove("hide");
+    document.getElementById("newBox").classList.add("hide");
+    document.getElementById("memberBox").classList.remove("hide");
+  }
+
+  function showLogin() {
+    document.getElementById("registerBox").classList.add("hide");
+    document.getElementById("loginBox").classList.remove("hide");
+    document.getElementById("newBox").classList.remove("hide");
+    document.getElementById("memberBox").classList.add("hide");
+  }
+</script>
+{% endblock %}

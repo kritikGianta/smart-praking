@@ -1,0 +1,38 @@
+body {
+  background: linear-gradient(135deg, #f8f9fa, #e0f7fa);
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* Navbar Glassmorphism */
+.glass-nav {
+  background: rgba(30, 30, 30, 0.75) !important;
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+/* Table Hover */
+.table-hover tbody tr:hover {
+  background-color: rgba(0, 123, 255, 0.1);
+}
+
+/* Buttons */
+.btn-primary {
+  background-color: #007bff;
+  border: none;
+}
+.btn-primary:hover {
+  background-color: #0056b3;
+}
+.btn-success:hover {
+  background-color: #218838;
+}
+.btn-outline-dark:hover {
+  background-color: #343a40;
+  color: #fff;
+}
+body {
+  min-height: 100vh;
+  overflow-y: auto;
+  scroll-behavior: smooth;
+  background-color: #f8f9fa;
+}
