@@ -3,11 +3,15 @@ from flask_mysqldb import MySQL
 from datetime import datetime, date
 import MySQLdb.cursors
 
-# ✅ Initialize Flask app
+"""
+Initialize the Flask application.
+"""
 app = Flask(__name__)
 app.secret_key = 'your_secret_key'
 
-# ✅ Configure MySQL
+"""
+Configure the MySQL database connection.
+"""
 app.config['MYSQL_HOST'] = 'localhost'
 app.config['MYSQL_USER'] = 'root'
 app.config['MYSQL_PASSWORD'] = 'kritik6979@'
@@ -15,12 +19,30 @@ app.config['MYSQL_DB'] = 'smart_parking'
 
 mysql = MySQL(app)
 
+"""
+Redirect the user to the login page.
+"""
 @app.route('/')
 def home():
     return redirect('/login')
 
+"""
+Handle user login functionality.
+"""
 @app.route('/login', methods=['GET', 'POST'])
 def login():
+    """
+    Login functionality.
+
+    If the request method is POST, it retrieves the email and password from the form data,
+    checks if the credentials are valid, and logs the user in if they are.
+
+    Args:
+        None
+
+    Returns:
+        A redirect to the dashboard page if the login is successful, or the login page with an error message if not.
+    """
     msg = ''
     if request.method == 'POST':
         email = request.form['email']
@@ -38,8 +60,23 @@ def login():
 
     return render_template('login.html', msg=msg)
 
+"""
+Handle user registration functionality.
+"""
 @app.route('/register', methods=['GET', 'POST'])
 def register():
+    """
+    Registration functionality.
+
+    If the request method is POST, it retrieves the name, email, and password from the form data,
+    checks if the email already exists, and registers the user if it does not.
+
+    Args:
+        None
+
+    Returns:
+        A redirect to the login page with a success message if the registration is successful, or the registration page with an error message if not.
+    """
     msg = ''
     if request.method == 'POST':
         name = request.form['name']
@@ -56,8 +93,22 @@ def register():
         return redirect('/login')
     return render_template('register.html', msg=msg)
 
+"""
+Handle the dashboard functionality.
+"""
 @app.route('/dashboard', methods=['GET', 'POST'])
 def dashboard():
+    """
+    Dashboard functionality.
+
+    Retrieves the available parking slots based on the date, entry time, exit time, and lot filter.
+
+    Args:
+        None
+
+    Returns:
+        The dashboard page with the available parking slots.
+    """
     cur = mysql.connection.cursor(MySQLdb.cursors.DictCursor)
 
     from datetime import datetime
@@ -103,12 +154,24 @@ def dashboard():
         selected_lot=lot_filter
     )
 
-
-
+"""
+Handle the reservation functionality.
+"""
 @app.route('/reserve/<int:slot_id>', methods=['POST'])
 def reserve(slot_id):
+    """
+    Reservation functionality.
+
+    Checks if the selected slot is available for the given time range and reserves it if it is.
+
+    Args:
+        slot_id (int): The ID of the parking slot.
+
+    Returns:
+        A redirect to the reservations page with a success message if the reservation is successful, or the dashboard page with an error message if not.
+    """
     date = request.form['date']
-    time_slot = request.form['entry_time']  # 👈 new name
+    time_slot = request.form['entry_time']  
     exit_time = request.form['exit_time']
     user_id = session['user_id']
     cur = mysql.connection.cursor()
@@ -135,9 +198,22 @@ def reserve(slot_id):
     flash("Reservation confirmed!", "success")
     return redirect('/reservations')
 
-
+"""
+Handle the reservations page functionality.
+"""
 @app.route('/reservations')
 def reservations():
+    """
+    Reservations page functionality.
+
+    Retrieves the user's reservations and displays them on the page.
+
+    Args:
+        None
+
+    Returns:
+        The reservations page with the user's reservations.
+    """
     user_id = session['user_id']
     cur = mysql.connection.cursor(MySQLdb.cursors.DictCursor)
     cur.execute("""
@@ -149,19 +225,47 @@ def reservations():
     """, [user_id])
     records = cur.fetchall()
 
-    # 👇 Add this line to pass today's date as selected_date
+    # Add this line to pass today's date as selected_date
     today = date.today()
     return render_template('reservations.html', reservations=records, selected_date=today)
 
-
+"""
+Handle the cancellation of a reservation.
+"""
 @app.route('/cancel/<int:res_id>')
 def cancel(res_id):
+    """
+    Cancellation functionality.
+
+    Cancels a reservation by updating its status to 'Cancelled'.
+
+    Args:
+        res_id (int): The ID of the reservation.
+
+    Returns:
+        A redirect to the reservations page.
+    """
     cur = mysql.connection.cursor()
     cur.execute("UPDATE reservations SET status='Cancelled' WHERE id=%s", [res_id])
     mysql.connection.commit()
     return redirect('/reservations')
+
+"""
+Handle the confirmation of a reservation.
+"""
 @app.route('/reserve_confirm/<int:slot_id>', methods=['POST'])
 def reserve_confirm(slot_id):
+    """
+    Reservation confirmation functionality.
+
+    Retrieves the parking slot details and displays them on the page for confirmation.
+
+    Args:
+        slot_id (int): The ID of the parking slot.
+
+    Returns:
+        The reservation confirmation page with the parking slot details.
+    """
     date = request.form['date']
     time_slot = request.form['time_slot']
     
@@ -170,15 +274,4 @@ def reserve_confirm(slot_id):
         SELECT ps.id, pl.location, ps.slot_number
         FROM parking_slots ps
         JOIN parking_lots pl ON ps.lot_id = pl.id
-        WHERE ps.id = %s
-    """, [slot_id])
-    slot = cur.fetchone()
-
-    return render_template('reserve.html', slot=slot, date=date, time_slot=time_slot)
-@app.route('/logout')
-def logout():
-    session.clear()
-    flash("You’ve been logged out successfully.", "info")
-    return redirect('/login')
-if __name__ == "__main__":
-    app.run(debug=True)
+    """)
